@@ -1,0 +1,108 @@
+---
+import CodeBlock from './CodeBlock.astro';
+
+/**
+ * Measured ingest capacity. Numbers come from the benchmark in the product repo
+ * (server/src/test/java/dev/outpost/bench), not from an estimate - the command
+ * below is the one that produced them, so anyone can check the claim.
+ */
+const signals = [
+  {
+    signal: 'Errors',
+    rate: '~700',
+    unit: 'events / second',
+    detail: 'Grouped into issues, deduplicated and stored. This is the slowest of the three paths because issue grouping is the expensive part.',
+  },
+  {
+    signal: 'Transactions',
+    rate: '≥1,600',
+    unit: 'transactions / second',
+    detail: 'Five spans each, stored with the trace. At 1,600 per second, the queue remained flat; the benchmark did not test a higher rate.',
+  },
+  {
+    signal: 'Log records',
+    rate: '~2,400',
+    unit: 'records / second',
+    detail: 'Peak storage rate, with 100 records per envelope as the SDKs batch them.',
+  },
+];
+
+const conditions = [
+  'A 14-core laptop, 2 GB heap, PostgreSQL in a container',
+  'Shipped defaults: two ingest workers, a 10,000-item buffer, one project',
+  'Load generator on the same machine, competing for the same CPUs',
+];
+---
+
+<section id="throughput" class="border-y border-border bg-card/50">
+  <div class="mx-auto max-w-6xl px-5 py-20">
+    <div class="max-w-2xl">
+      <h2 class="text-3xl font-semibold sm:text-4xl">Measured ingest rates</h2>
+      <p class="mt-4 text-muted-foreground">
+        One process, one database, no broker. In a July 2026 local benchmark on a 14-core
+        laptop with a 2 GB heap, Outpost stored the rates below while the load generator
+        shared the same machine. Results are machine-specific; run the benchmark on your
+        hardware for numbers that apply to your installation.
+      </p>
+    </div>
+
+    <dl class="mt-10 grid gap-4 md:grid-cols-3">
+      {
+        signals.map((item) => (
+          <div class="rounded-[var(--radius)] border border-border bg-card p-6">
+            <dt class="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              {item.signal}
+            </dt>
+            <dd class="mt-4">
+              <span class="font-mono text-4xl font-semibold text-foreground">{item.rate}</span>
+              <span class="mt-1 block text-sm text-muted-foreground">{item.unit}</span>
+              <p class="mt-4 text-sm text-muted-foreground">{item.detail}</p>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <div class="mt-10 grid gap-8 md:grid-cols-2">
+      <div>
+        <h3 class="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+          Measured on
+        </h3>
+        <ul class="mt-4 space-y-2 text-sm text-muted-foreground">
+          {conditions.map((condition) => <li>{condition}</li>)}
+        </ul>
+
+        <h3 class="mt-8 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+          When the buffer fills
+        </h3>
+        <p class="mt-4 text-sm text-muted-foreground">
+          Outpost returns <span class="font-mono">429</span> with
+          <span class="font-mono">Retry-After</span> and
+          <span class="font-mono">X-Sentry-Rate-Limits</span>, telling Sentry SDKs to stop
+          sending affected telemetry for the indicated interval. In the overload run,
+          Outpost stored all 16,925 envelopes it acknowledged and rejected 13,075 at the
+          door, with no 5xx responses.
+        </p>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+          Check it yourself
+        </h3>
+        <p class="mt-4 text-sm text-muted-foreground">
+          The benchmark ships with the source and writes detailed Markdown and JSON reports
+          for your hardware.
+        </p>
+        <CodeBlock
+          class="mt-4"
+          label="outpost/server"
+          code="./gradlew ingestBenchmark"
+        />
+        <p class="mt-4 text-sm text-muted-foreground">
+          Queue depth, queueing delay, processing time, persistence time and outcome counts
+          are exported to Prometheus by a running instance.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
