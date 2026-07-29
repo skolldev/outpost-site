@@ -1,0 +1,57 @@
+---
+const limits = [
+  {
+    title: 'You need high availability.',
+    body: 'Outpost runs as a single API instance. Rolling it means a moment of downtime.',
+  },
+  {
+    title: 'You need horizontal scale.',
+    body: 'There is no distributed coordination - you cannot add replicas.',
+  },
+  {
+    title: 'You cannot lose a single event.',
+    body:
+      'Ingestion is best-effort through a bounded in-memory queue. A full queue backpressures the SDK, and acknowledged-but-unpersisted telemetry is lost if the process stops.',
+  },
+  {
+    title: 'You need multi-tenant orgs.',
+    body:
+      'One Installation is one trust boundary - there is no Organization or workspace layer. Separate teams run separate Installations.',
+  },
+  {
+    title: "You need Sentry's breadth.",
+    body:
+      'No session replay, no profiling, no cron monitors, no code owners, no issue-tracker integrations.',
+  },
+];
+---
+
+<section id="limits" class="border-y border-border bg-card/50">
+  <div class="mx-auto max-w-6xl px-5 py-20">
+    <div class="max-w-2xl">
+      <h2 class="text-3xl font-semibold sm:text-4xl">Not for you if</h2>
+      <p class="mt-4 text-muted-foreground">
+        Outpost is built for individuals and small teams. It makes trades that are wrong for
+        some people, on purpose.
+      </p>
+    </div>
+
+    <ul class="mt-10 grid gap-4 md:grid-cols-2">
+      {
+        limits.map((limit) => (
+          <li class="rounded-[var(--radius)] border border-border bg-card p-5">
+            <div class="flex items-start justify-between gap-4">
+              <h3 class="font-medium text-foreground">{limit.title}</h3>
+            </div>
+            <p class="mt-2 text-sm text-muted-foreground">{limit.body}</p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="mt-8 max-w-2xl text-muted-foreground">
+      If none of those are dealbreakers, Outpost gives you the 80% that matters on hardware
+      you control.
+    </p>
+  </div>
+</section>
