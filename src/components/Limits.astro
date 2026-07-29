@@ -9,14 +9,14 @@ const limits = [
     body: 'There is no distributed coordination - you cannot add replicas.',
   },
   {
-    title: 'You cannot lose a single event.',
+    title: 'You need guaranteed delivery.',
     body:
       'Ingestion is best-effort through a bounded in-memory queue. A full queue backpressures the SDK, and acknowledged-but-unpersisted telemetry is lost if the process stops.',
   },
   {
     title: 'You need multi-tenant orgs.',
     body:
-      'One Installation is one trust boundary - there is no Organization or workspace layer. Separate teams run separate Installations.',
+      'One installation is one trust boundary - there is no organization or workspace layer. Separate teams run separate installations.',
   },
   {
     title: "You need Sentry's breadth.",

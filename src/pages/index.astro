@@ -22,7 +22,7 @@ import uptimeDark from '../assets/screens/uptime-dark.png';
 const title = 'Outpost - Error tracking you can actually host';
 const description =
   'Self-hosted, Sentry SDK compatible observability: issues, logs, traces, releases and ' +
-  'uptime, backed by one PostgreSQL database and three containers.';
+  'uptime, backed by one PostgreSQL database and two containers.';
 ---
 
 <Base title={title} description={description}>
@@ -35,60 +35,60 @@ const description =
       <FeaturePillar
         eyebrow="Errors"
         title="Errors that group themselves"
-        body="Events arriving from Sentry SDKs are fingerprinted into Issues per Project, with the culprit, level, first and last seen, and an event-count sparkline."
+        body="Events arriving from Sentry SDKs are fingerprinted into issues per project, with the culprit, level, first and last seen, and an event-count sparkline."
         bullets={[
           'Symbolicated stack traces - original files and functions recovered by Debug ID, with vendor frames filterable out',
-          'Breadcrumbs and full Event context',
-          'Logs around this event - correlated by Trace ID, or a ±60s same-Project window',
+          'Breadcrumbs and full event context',
+          'Logs around this event - correlated by Trace ID, or a ±60s same-project window',
         ]}
         light={issueDetailLight}
         dark={issueDetailDark}
-        alt="An Issue detail page: a symbolicated stack trace resolved back to scenario-panel.component.ts, with source context lines and the throwing line highlighted."
+        alt="An issue detail page: a symbolicated stack trace resolved back to scenario-panel.component.ts, with source context lines and the throwing line highlighted."
         side="right"
       />
 
       <FeaturePillar
         eyebrow="Logs"
         title="Logs, live"
-        body="A searchable Log Record stream per Project and Environment, filterable by level, with a live tail over Server-Sent Events."
+        body="A searchable log record stream per project and environment, filterable by level, with a live tail over Server-Sent Events."
         bullets={[
           'Level filtering and full-text search',
-          'Trace- and Span-correlated records',
+          'Trace- and span-correlated records',
           'Live tail that respects the active filters',
         ]}
         light={logsLight}
         dark={logsDark}
-        alt="The Logs page: a stream of Log Records with level pills, a search box, a live tail toggle and timestamps from today."
+        alt="The Logs page: a stream of log records with level pills, a search box, a live tail toggle and timestamps from today."
         side="left"
       />
 
       <FeaturePillar
         eyebrow="Tracing"
         title="Traces across services"
-        body="Distributed Traces stitched from Transactions and Spans, rendered as a waterfall with hover detail - a browser pageload through to the backend query that made it slow."
+        body="Distributed traces stitched from transactions and spans, rendered as a waterfall with hover detail - a browser pageload through to the backend query that made it slow."
         bullets={[
-          'Cross-Project waterfalls with Span attributes',
-          'Errors pinned onto the Span that produced them',
-          'Resource Spans hidden on demand',
+          'Cross-project waterfalls with span attributes',
+          'Errors pinned onto the span that produced them',
+          'Resource spans hidden on demand',
         ]}
         light={traceDetailLight}
         dark={traceDetailDark}
-        alt="A Trace waterfall: a checkout flow spanning four Transactions across two Projects, colour-coded per Project, with database Spans nested underneath."
+        alt="A trace waterfall: a checkout flow spanning four transactions across two projects, colour-coded per project, with database spans nested underneath."
         side="right"
       />
 
       <FeaturePillar
         eyebrow="Uptime"
         title="Uptime and notifications"
-        body="Probe a URL on an interval per Project and Environment. Three consecutive failed Uptime Checks open an Incident."
+        body="Probe a URL on an interval per project and environment. Three consecutive failed uptime checks open an incident."
         bullets={[
           'Latency and status history as a 90-day availability stripe',
-          'Notification Channels: generic JSON webhook or Teams Adaptive Card',
-          'Triggers on new Issue, Incident started and Incident resolved - with per-channel rate caps',
+          'Notification channels: generic JSON webhook or Teams Adaptive Card',
+          'Triggers on new issue, incident started and incident resolved - with per-channel rate caps',
         ]}
         light={uptimeLight}
         dark={uptimeDark}
-        alt="The Uptime page: an open Incident banner for a monitor that is down, above two monitors with 90-day availability stripes showing green days and failure dips."
+        alt="The Uptime page: an open incident banner for a monitor that is down, above two monitors with 90-day availability stripes showing green days and failure dips."
         side="left"
       />
     </div>

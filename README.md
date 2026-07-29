@@ -28,8 +28,13 @@ pnpm preview --port 4321 &
 node scripts/review.mjs
 ```
 
-## Before deploying
+## Deployment
 
-`astro.config.mjs` still has a placeholder `site:` URL, and there is no CI
-workflow - deploy target is undecided. Set both, and add `public/og-image.png`
-(referenced by the OG tags, currently missing).
+Deployed to Cloudflare Workers. `site:` in `astro.config.mjs` is set to
+`https://getoutpost.dev`, which is what resolves the canonical link and the
+absolute OG image URL - change it there if the domain changes.
+
+The build is fully static (`astro build` into `dist/`), so no Astro adapter is
+needed; Workers serves `dist/` as static assets. There is no `wrangler.jsonc`
+and no CI workflow in this repo, so the build command, output directory and
+custom domain live in the Cloudflare dashboard rather than in version control.
