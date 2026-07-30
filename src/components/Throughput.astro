@@ -9,27 +9,27 @@ import CodeBlock from './CodeBlock.astro';
 const signals = [
   {
     signal: 'Errors',
-    rate: '~700',
+    rate: '~800',
     unit: 'events / second',
-    detail: 'Grouped into issues, deduplicated and stored. This is the slowest of the three paths because issue grouping is the expensive part.',
+    detail: 'Grouped and stored. This is the slowest ingest path.',
   },
   {
     signal: 'Transactions',
     rate: '≥1,600',
     unit: 'transactions / second',
-    detail: 'Five spans each, stored with the trace. At 1,600 per second, the queue remained flat; the benchmark did not test a higher rate.',
+    detail: 'Five spans each. The benchmark reached 1,600 per second without queue growth.',
   },
   {
     signal: 'Log records',
-    rate: '~2,400',
+    rate: '~3,000',
     unit: 'records / second',
-    detail: 'Peak storage rate, with 100 records per envelope as the SDKs batch them.',
+    detail: 'Batched at 100 records per envelope. Higher loads did not make storage faster.',
   },
 ];
 
 const conditions = [
   'A 14-core laptop, 2 GB heap, PostgreSQL in a container',
-  'Shipped defaults: two ingest workers, a 10,000-item buffer, one project',
+  'Shipped defaults: two ingest workers, a 50,000-envelope burst buffer, one project',
   'Load generator on the same machine, competing for the same CPUs',
 ];
 ---
@@ -73,15 +73,21 @@ const conditions = [
         </ul>
 
         <h3 class="mt-8 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+          For best performance
+        </h3>
+        <p class="mt-4 text-sm text-muted-foreground">
+          Keep Outpost close to PostgreSQL, put spools on fast local storage, and watch queue
+          depth. If it keeps rising, add host or database capacity or reduce incoming load.
+        </p>
+
+        <h3 class="mt-8 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
           When the buffer fills
         </h3>
         <p class="mt-4 text-sm text-muted-foreground">
-          Outpost returns <span class="font-mono">429</span> with
-          <span class="font-mono">Retry-After</span> and
-          <span class="font-mono">X-Sentry-Rate-Limits</span>, telling Sentry SDKs to stop
-          sending affected telemetry for the indicated interval. In the overload run,
-          Outpost stored all 16,925 envelopes it acknowledged and rejected 13,075 at the
-          door, with no 5xx responses.
+          Outpost asks Sentry SDKs to back off instead of falling over. In a 47-second
+          overload test at 3,200 envelopes per second, it received 150,400 envelopes,
+          stored all 94,260 it accepted, rejected 56,140 cleanly, and returned no server
+          errors.
         </p>
       </div>
 

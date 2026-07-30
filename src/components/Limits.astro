@@ -11,7 +11,7 @@ const limits = [
   {
     title: 'You need guaranteed delivery.',
     body:
-      'Ingestion is best-effort through a bounded in-memory queue. A full queue backpressures the SDK, and acknowledged-but-unpersisted telemetry is lost if the process stops.',
+      'Ingestion is best-effort through a bounded queue of references to ephemeral on-disk spools. A full queue backpressures the SDK, and acknowledged-but-unpersisted telemetry can be lost on a crash or when graceful drain exceeds its timeout.',
   },
   {
     title: 'You need multi-tenant orgs.',
