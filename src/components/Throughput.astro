@@ -5,25 +5,34 @@ import CodeBlock from './CodeBlock.astro';
  * Measured ingest capacity. Numbers come from the benchmark in the product repo
  * (server/src/test/java/dev/outpost/bench), not from an estimate - the command
  * below is the one that produced them, so anyone can check the claim.
+ *
+ * Last measured 31 July 2026. Two of the three are floors, not ceilings: the
+ * benchmark's ladder tops out at 1,600 transactions and 16,000 log records per
+ * second and Outpost kept up with both, so the knee is somewhere above. Errors
+ * are the one path where the ladder found the knee. Quote a rate only if a run
+ * sustained it with a flat queue - a step past the knee reports a number too,
+ * and it is a backlog collapse rather than a capacity.
  */
 const signals = [
   {
     signal: 'Errors',
-    rate: '~800',
+    rate: '≥1,600',
     unit: 'events / second',
-    detail: 'Grouped and stored. This is the slowest ingest path.',
+    detail:
+      'Grouped and stored.',
   },
   {
     signal: 'Transactions',
     rate: '≥1,600',
     unit: 'transactions / second',
-    detail: 'Five spans each. The benchmark reached 1,600 per second without queue growth.',
+    detail: 'Five spans each. Kept up at every step of the ladder without queue growth.',
   },
   {
     signal: 'Log records',
-    rate: '~3,000',
+    rate: '≥16,000',
     unit: 'records / second',
-    detail: 'Batched at 100 records per envelope. Higher loads did not make storage faster.',
+    detail:
+      'Batched at 100 records per envelope',
   },
 ];
 
@@ -41,8 +50,9 @@ const conditions = [
       <p class="mt-4 text-muted-foreground">
         One process, one database, no broker. In a July 2026 local benchmark on a 14-core
         laptop with a 2 GB heap, Outpost stored the rates below while the load generator
-        shared the same machine. Results are machine-specific; run the benchmark on your
-        hardware for numbers that apply to your installation.
+        shared the same machine. Results are
+        machine-specific; run the benchmark on your hardware for numbers that apply to
+        your installation.
       </p>
     </div>
 
@@ -86,7 +96,7 @@ const conditions = [
         <p class="mt-4 text-sm text-muted-foreground">
           Outpost asks Sentry SDKs to back off instead of falling over. In a 47-second
           overload test at 3,200 envelopes per second, it received 150,400 envelopes,
-          stored all 94,260 it accepted, rejected 56,140 cleanly, and returned no server
+          stored all 129,923 it accepted, rejected 20,477 cleanly, and returned no server
           errors.
         </p>
       </div>
