@@ -1,8 +1,10 @@
 ---
 const needs = [
   { name: 'PostgreSQL', detail: 'every event, log record, span and artifact' },
-  { name: 'The Outpost API server', detail: 'ingest, processing and query in one process' },
-  { name: 'An nginx container', detail: 'serves the UI, proxies ingest and the browser API' },
+  {
+    name: 'The Outpost container',
+    detail: 'the UI, the browser API and SDK ingest in one process, on one port',
+  },
 ];
 
 const avoids = [
@@ -12,6 +14,7 @@ const avoids = [
   'Elasticsearch or any search cluster',
   'S3 or any object store - source maps live in Postgres',
   'Symbolicator, Relay or any sidecar service',
+  'A separate web server for the UI - the app serves its own bundle',
 ];
 ---
 

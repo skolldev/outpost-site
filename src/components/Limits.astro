@@ -2,7 +2,9 @@
 const limits = [
   {
     title: 'You need high availability.',
-    body: 'Outpost runs as a single API instance. Rolling it means a moment of downtime.',
+    body:
+      'Outpost runs as a single instance, so there is no rolling update - a deploy is ' +
+      'stop-then-start, and telemetry sent during that window is dropped unless the SDK retries.',
   },
   {
     title: 'You need horizontal scale.',

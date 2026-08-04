@@ -4,12 +4,12 @@
  * Prerequisites - the compose stack must be up and seeded:
  *
  *   cd ../outpost
- *   docker compose up -d db outpost ui
- *   # → UI at http://localhost:8088  ·  admin@local / change-me
+ *   docker compose up -d db outpost
+ *   # → UI at http://localhost:8080  ·  admin@local / change-me
  *
  * Then:  pnpm capture
  *
- * Uses the compose UI (production build) rather than `ng serve`, so no
+ * Uses the compose image (production build) rather than `ng serve`, so no
  * dev-server artifacts end up in the frames. The app has no theme toggle, so
  * dark mode is injected by adding the `dark` class to <html> - the same hook
  * the product's own stylesheet keys off.
@@ -22,7 +22,7 @@ import { dirname, join } from "node:path";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "src/assets/screens");
 
-const BASE = process.env.OUTPOST_URL ?? "http://localhost:8088";
+const BASE = process.env.OUTPOST_URL ?? "http://localhost:8080";
 const EMAIL = process.env.OUTPOST_EMAIL ?? "admin@local";
 const PASSWORD = process.env.OUTPOST_PASSWORD ?? "change-me";
 

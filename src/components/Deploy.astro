@@ -4,8 +4,9 @@ import CodeBlock from './CodeBlock.astro';
 const compose = `
 services:
   outpost:
-    image: outpost/outpost-server:latest
+    image: outpost/outpost:latest
     restart: unless-stopped
+    ports: ["8080:8080"]
     environment:
       OUTPOST_DB_URL: jdbc:postgresql://db:5432/outpost
       OUTPOST_DB_USER: outpost
@@ -13,14 +14,8 @@ services:
       OUTPOST_PUBLIC_URL: https://outpost.example.com
       OUTPOST_ADMIN_EMAIL: you@example.com
       OUTPOST_ADMIN_PASSWORD: <strong-password>
+    stop_grace_period: 60s         # the ingest drain needs it - 10s kills it mid-drain
     depends_on: { db: { condition: service_healthy } }
-
-  ui:
-    image: outpost/outpost-ui:latest
-    restart: unless-stopped
-    ports: ["8088:80"]
-    environment: { OUTPOST_API_URL: "http://outpost:8080" }
-    depends_on: [outpost]
 
   db:
     image: postgres:17-alpine
@@ -33,15 +28,16 @@ volumes: { outpost-pg: {} }`;
 
 const kubernetes = `apiVersion: apps/v1
 kind: Deployment
-metadata: { name: outpost-server }
+metadata: { name: outpost }
 spec:
   replicas: 1                    # single-instance by design - do not scale up
   strategy: { type: Recreate }   # avoid two instances running during rollout
   template:
     spec:
+      terminationGracePeriodSeconds: 60   # the 30s default truncates the ingest drain
       containers:
-        - name: server
-          image: outpost/outpost-server:latest
+        - name: outpost
+          image: outpost/outpost:latest
           ports: [{ containerPort: 8080 }]
           env:
             - { name: OUTPOST_DB_URL, value: "jdbc:postgresql://<host>:5432/outpost" }
@@ -56,9 +52,10 @@ spec:
   <div class="max-w-2xl">
     <h2 class="text-3xl font-semibold sm:text-4xl">Deploy</h2>
     <p class="mt-4 text-muted-foreground">
-      Two containers and a database: the API server, an nginx container serving the UI, and
-      PostgreSQL. Only the UI needs exposing - SDK ingest and the browser API both proxy
-      through its nginx.
+      One container and a database: a single Spring Boot process serving the UI, the browser
+      API and SDK ingest on port 8080, plus PostgreSQL. Shutdown drains accepted envelopes
+      and needs up to 60 seconds - raise the stop timeout, or telemetry in flight is killed
+      with the process.
     </p>
   </div>
 
@@ -94,16 +91,19 @@ spec:
       <CodeBlock code={kubernetes} label="Deployment (condensed)" />
       <p class="mt-3 text-sm text-muted-foreground">
         Provision Postgres however you normally do - a managed database, or an operator such
-        as CloudNativePG. The full manifest, including the UI Deployment and Ingress, is in
+        as CloudNativePG. The full manifest, including the Secret, Service and Ingress, is in
         the README.
       </p>
     </div>
   </div>
 
   <p class="mt-6 text-sm text-muted-foreground">
-    Put a TLS-terminating reverse proxy in front of the UI, and back up the
+    Put a TLS-terminating reverse proxy in front of port 8080 - on its own subdomain, since
+    Outpost is served at the host root - and back up the
     <span class="font-mono text-[13px] text-foreground">outpost-pg</span> volume. That volume
-    is the entire installation.
+    is the entire installation. If the proxy buffers responses, exempt
+    <span class="font-mono text-[13px] text-foreground">/api/internal/logs</span>: buffering
+    stalls the live log tail's SSE stream.
   </p>
 </section>
 
