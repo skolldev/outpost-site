@@ -6,6 +6,8 @@ import DependencyContrast from '../components/DependencyContrast.astro';
 import FeaturePillar from '../components/FeaturePillar.astro';
 import SdkSwap from '../components/SdkSwap.astro';
 import Releases from '../components/Releases.astro';
+import Agents from '../components/Agents.astro';
+import Essentials from '../components/Essentials.astro';
 import Throughput from '../components/Throughput.astro';
 import Limits from '../components/Limits.astro';
 import Deploy from '../components/Deploy.astro';
@@ -17,13 +19,15 @@ import logsLight from '../assets/screens/logs-light.png';
 import logsDark from '../assets/screens/logs-dark.png';
 import traceDetailLight from '../assets/screens/trace-detail-light.png';
 import traceDetailDark from '../assets/screens/trace-detail-dark.png';
-import uptimeLight from '../assets/screens/uptime-light.png';
-import uptimeDark from '../assets/screens/uptime-dark.png';
+import performanceLight from '../assets/screens/performance-light.png';
+import performanceDark from '../assets/screens/performance-dark.png';
+import uptimeMonitorLight from '../assets/screens/uptime-monitor-light.png';
+import uptimeMonitorDark from '../assets/screens/uptime-monitor-dark.png';
 
 const title = 'Outpost - Error tracking you can actually host';
 const description =
-  'Self-hosted, Sentry SDK compatible observability: issues, logs, traces, releases and ' +
-  'uptime, backed by one PostgreSQL database and a single container.';
+  'Self-hosted, Sentry SDK compatible observability: issues, logs, traces, performance, ' +
+  'releases and uptime, backed by one PostgreSQL database and a single container.';
 ---
 
 <Base title={title} description={description}>
@@ -44,7 +48,7 @@ const description =
         ]}
         light={issueDetailLight}
         dark={issueDetailDark}
-        alt="An issue detail page: a symbolicated stack trace resolved back to scenario-panel.component.ts, with source context lines and the throwing line highlighted."
+        alt="An issue detail page for a TypeError: the stack trace resolved from a minified bundle back to product-detail.component.ts, with source context lines and the throwing line highlighted."
         side="right"
       />
 
@@ -53,13 +57,14 @@ const description =
         title="Logs, live"
         body="A searchable log record stream per project and environment, filterable by level, with a live tail over Server-Sent Events."
         bullets={[
-          'Level filtering and full-text search',
+          'Level filtering, full-text search and attribute filters',
+          'A volume chart by level, to spot the spike before reading the lines',
           'Trace- and span-correlated records',
           'Live tail that respects the active filters',
         ]}
         light={logsLight}
         dark={logsDark}
-        alt="The Logs page: a stream of log records with level pills, a search box, a live tail toggle and timestamps from today."
+        alt="The Logs page: a log volume chart stacked by level above a stream of log records with level pills, a search box, an attribute filter and a live tail toggle."
         side="left"
       />
 
@@ -74,28 +79,45 @@ const description =
         ]}
         light={traceDetailLight}
         dark={traceDetailDark}
-        alt="A trace waterfall: a checkout flow spanning four transactions across two projects, colour-coded per project, with database spans nested underneath."
+        alt="A trace waterfall for a failed checkout: three transactions across three services, colour-coded per service, with database spans nested underneath and three errors pinned to the spans that raised them."
         side="right"
+      />
+
+      <FeaturePillar
+        eyebrow="Performance"
+        title="See which endpoint got slower"
+        body="Transactions are grouped by name into a performance table with throughput, total time and p50 / p95 / p99 per group. Open one to see its latency over time, then jump to a slow trace and a typical one to compare."
+        bullets={[
+          'Sort by total time to find what costs the most, not just what is slowest',
+          'Percentiles computed from every stored transaction, not a sample',
+          'Filter by release to see what a deploy changed',
+        ]}
+        light={performanceLight}
+        dark={performanceDark}
+        alt="A transaction group page for GET /api/v2/search: p50, p95 and p99 tiles above a duration chart where p95 steps up partway through the month and stays up."
+        side="left"
       />
 
       <FeaturePillar
         eyebrow="Uptime"
         title="Uptime and notifications"
-        body="Probe a URL on an interval per project and environment. Three consecutive failed uptime checks open an incident."
+        body="Probe a URL on an interval per project and environment. A failed check is retried once, and three consecutive failures open an incident."
         bullets={[
-          'Latency and status history as a 90-day availability stripe',
+          'A 90-day availability stripe, and a page per monitor with its incident timeline and why each check failed - a timeout, a TLS error, an HTTP status',
           'Notification channels: generic JSON webhook or Teams Adaptive Card',
           'Triggers on new issue, incident started and incident resolved - with per-channel rate caps',
         ]}
-        light={uptimeLight}
-        dark={uptimeDark}
-        alt="The Uptime page: an open incident banner for a monitor that is down, above two monitors with 90-day availability stripes showing green days and failure dips."
-        side="left"
+        light={uptimeMonitorLight}
+        dark={uptimeMonitorDark}
+        alt="An uptime monitor page: a monitor that is down, its 90-day availability stripe, and an incident timeline with an ongoing timeout incident above a resolved HTTP 502 one."
+        side="right"
       />
     </div>
 
     <SdkSwap />
     <Releases />
+    <Agents />
+    <Essentials />
     <Throughput />
     <Limits />
     <Deploy />

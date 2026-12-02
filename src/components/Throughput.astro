@@ -6,10 +6,12 @@ import CodeBlock from './CodeBlock.astro';
  * (server/src/test/java/dev/outpost/bench), not from an estimate - the command
  * below is the one that produced them, so anyone can check the claim.
  *
- * Last measured 31 July 2026. Two of the three are floors, not ceilings: the
- * benchmark's ladder tops out at 1,600 transactions and 16,000 log records per
- * second and Outpost kept up with both, so the knee is somewhere above. Errors
- * are the one path where the ladder found the knee. Quote a rate only if a run
+ * Errors and transactions last measured 31 July 2026; log records 30 October
+ * 2026, after the log ladder was raised to 640 envelopes/s (docs/performance/
+ * measuring-ingest.md). Transactions are a floor: the ladder tops out at 1,600
+ * and Outpost kept up. Logs kept up with a flat queue at 32,000 records/s and
+ * saturated near 43,000 at the next step, so 32,000 is the quotable rate.
+ * Errors are the one path where the July ladder found the knee. Quote a rate only if a run
  * sustained it with a flat queue - a step past the knee reports a number too,
  * and it is a backlog collapse rather than a capacity.
  */
@@ -29,7 +31,7 @@ const signals = [
   },
   {
     signal: 'Log records',
-    rate: '≥16,000',
+    rate: '≥32,000',
     unit: 'records / second',
     detail:
       'Batched at 100 records per envelope',
@@ -48,8 +50,8 @@ const conditions = [
     <div class="max-w-2xl">
       <h2 class="text-3xl font-semibold sm:text-4xl">Measured ingest rates</h2>
       <p class="mt-4 text-muted-foreground">
-        One process, one database, no broker. In a July 2026 local benchmark on a 14-core
-        laptop with a 2 GB heap, Outpost stored the rates below while the load generator
+        One process, one database, no broker. In local benchmarks from July and October
+        2026 on a 14-core laptop with a 2 GB heap, Outpost stored the rates below while the load generator
         shared the same machine. Results are
         machine-specific; run the benchmark on your hardware for numbers that apply to
         your installation.
