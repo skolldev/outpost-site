@@ -18,6 +18,14 @@ pnpm preview
 `outpost/ui/src/styles.css`, so screenshots of the app sit natively in the page
 instead of looking pasted in. If you change a token there, change it here.
 
+## Screenshots
+
+`src/assets/screens/` holds light and dark captures of a local Outpost filled
+by the product repo's demo seeder. To refresh them, in `../outpost` run
+`docker compose up -d` and `python3 demo/seed/seed.py --live` (leave it
+running), then `pnpm capture` here. `scripts/capture.mjs` lists the shots and
+how each entity is picked.
+
 ## Reviewing a change
 
 `scripts/review.mjs` renders the built page at 1440 / 768 / 375px in both

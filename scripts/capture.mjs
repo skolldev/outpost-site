@@ -1,18 +1,21 @@
 /**
- * Capture product screenshots from a running Outpost installation.
+ * Capture product screenshots from a running Outpost installation filled by
+ * the product repo's demo seeder (a fictional plant shop, "Larkspur").
  *
- * Prerequisites - the compose stack must be up and seeded:
+ * Prerequisites, in ../outpost:
  *
- *   cd ../outpost
- *   docker compose up -d db outpost
+ *   docker compose up -d
+ *   python3 demo/seed/seed.py --live    # leave it running while capturing
  *   # → UI at http://localhost:8080  ·  admin@local / change-me
  *
- * Then:  pnpm capture
+ * Then:  pnpm capture            (or SHOTS=issues,logs pnpm capture)
  *
- * Uses the compose image (production build) rather than `ng serve`, so no
- * dev-server artifacts end up in the frames. The app has no theme toggle, so
- * dark mode is injected by adding the `dark` class to <html> - the same hook
- * the product's own stylesheet keys off.
+ * `--live` matters: without it "last seen" ages and the carrier outage that is
+ * happening "right now" drifts into the past.
+ *
+ * Point OUTPOST_URL at an `ng serve` dev server instead if you are running the
+ * backend natively. The app follows the OS colour scheme until a user picks a
+ * theme, so emulating `prefers-color-scheme` is enough to get dark mode.
  */
 import { chromium } from "playwright";
 import { mkdir } from "node:fs/promises";
@@ -27,40 +30,62 @@ const EMAIL = process.env.OUTPOST_EMAIL ?? "admin@local";
 const PASSWORD = process.env.OUTPOST_PASSWORD ?? "change-me";
 
 /**
- * Entities picked for visual quality - see the plan's shot list.
+ * Entities picked for visual quality. Database ids are not stable across
+ * re-seeds, so each one is found by what it is.
  *
- * Issue 3 is the Angular one, and it is the only issue whose events are
- * actually `symbolication_status = 'symbolicated'`: its frames resolve back to
- * `src/app/pages/scenario-panel.component.ts` with real function names and
- * context lines, via the Debug IDs in the linked Artifact Bundle. The Java
- * issue (7) has more events but no symbolication story to tell.
- *
- * The trace is a checkout flow: 4 transactions across 2 projects, 15 spans,
- * 10 of them database calls, and - unlike most browser-rooted traces here -
- * no `Zone:*` instrumentation noise from the Angular SDK.
+ * - Issue: `TypeError: Cannot read properties of undefined (reading 'variants')`
+ *   from storefront-web, symbolicated from a minified bundle back to
+ *   TypeScript with source context.
+ * - Trace: a failed checkout behind `ApiConnectionException` (the payment
+ *   provider outage), spanning storefront-web → commerce-api →
+ *   payments-service with the errors pinned to their spans.
+ * - Performance: `GET /api/v2/search`, whose p95 steps up after
+ *   commerce-api@2.40.0 and stays up.
+ * - Uptime monitor: the carrier gateway that is down right now.
  */
-const ISSUE_ID = process.env.OUTPOST_ISSUE_ID ?? "3";
-const TRACE_ID =
-  process.env.OUTPOST_TRACE_ID ?? "9acae4789c434beaa2eef782ddfcbaf2";
+const ISSUE_TITLE = "reading 'variants'";
+const TRACE_ISSUE_TITLE = "ApiConnectionException";
+const MONITOR_HOST = "carriers.larkspur.example";
+
+async function openIssue(page, title) {
+  await page.goto(`${BASE}/issues?range=30d`, { waitUntil: "domcontentloaded" });
+  await page.getByText(title).first().click({ timeout: 15_000 });
+  await page.waitForURL(/\/issues\/\d+/);
+  return new URL(page.url()).pathname;
+}
+
+async function resolvePaths(page) {
+  const issue = await openIssue(page, ISSUE_TITLE);
+
+  await openIssue(page, TRACE_ISSUE_TITLE);
+  const trace = await page
+    .getByRole("link", { name: /view trace/i })
+    .first()
+    .getAttribute("href", { timeout: 15_000 });
+
+  await page.goto(`${BASE}/uptime`, { waitUntil: "domcontentloaded" });
+  const monitor = await page
+    .getByRole("link", { name: MONITOR_HOST })
+    .first()
+    .getAttribute("href", { timeout: 15_000 });
+
+  console.log(`  issue ${issue} · trace ${trace} · monitor ${monitor}`);
+  return { issue, trace, monitor };
+}
 
 /**
  * `after` runs once the page has settled, for state the URL can't express.
- * Heights are per-shot: a 5-row table in a 1000px frame is mostly empty space.
+ * Heights are per-shot: a short table in a 1000px frame is mostly empty space.
  */
-const SHOTS = [
-  {
-    name: "issues",
-    path: "/issues",
-    wait: "text=Inventory sync race",
-    height: 620,
-  },
+const shots = ({ issue, trace, monitor }) => [
+  { name: "issues", path: "/issues", wait: "table tbody tr", height: 620 },
   {
     name: "issue-detail",
-    path: `/issues/${ISSUE_ID}`,
+    path: issue,
     wait: "text=Stacktrace",
-    // "Show vendor frames" defaults to ON, which buries the four in_app
-    // frames under a dozen Angular and Sentry internals. Unchecking it is a
-    // real UI state and shows what the feature is for.
+    // "Show vendor frames" defaults to ON, which buries the in_app frames
+    // under Angular and zone.js internals. Unchecking it is a real UI state
+    // and shows what the feature is for.
     async after(page) {
       const vendor = page.getByRole("checkbox", { name: "Show vendor frames" });
       if (await vendor.isChecked()) await vendor.click();
@@ -68,13 +93,17 @@ const SHOTS = [
     },
     height: 900,
   },
-  { name: "logs", path: "/logs", wait: "table tbody tr" },
-  // The waterfall is a div grid, not a table - wait for a real span row.
+  { name: "logs", path: "/logs", wait: "table tbody tr", height: 800 },
+  // 12 span rows; the "Hide resource spans" toggle only renders when a trace has some.
+  { name: "trace-detail", path: trace, wait: 'text="POST /v1/charges"', height: 700 },
   {
-    name: "trace-detail",
-    path: `/traces/${TRACE_ID}`,
-    wait: "text=Hide resource spans",
-    height: 760,
+    name: "performance",
+    path:
+      "/performance/group?group_project=2&name=GET%20%2Fapi%2Fv2%2Fsearch&op=http.server&range=30d",
+    wait: "text=Duration over time",
+    // 30 days, because the 14-day default starts after the step. It brings a
+    // "statistics are capped at 30 days" banner; the frame ends under the chart.
+    height: 640,
   },
   {
     name: "releases",
@@ -82,11 +111,6 @@ const SHOTS = [
     // Releases is page-local: it renders an empty state until a project is
     // picked in its own selector, and the choice is not in the URL. The
     // spartan select is a button[role=combobox] with items in a CDK portal.
-    //
-    // Projects come back ordered by slug, so shop-backend is first - but it
-    // has no Artifact Bundle. Pick Shop Frontend by name, then expand its
-    // release row to reveal the Debug ID / stored-size table that section 6
-    // of the page is about.
     async after(page) {
       // Two comboboxes on this page: the global time range, then the
       // page-local project selector. Take the last one.
@@ -94,25 +118,18 @@ const SHOTS = [
       await page.waitForTimeout(600);
       await page
         .locator("hlm-select-item, [role=option]")
-        .filter({ hasText: "Shop Frontend" })
+        .filter({ hasText: "Storefront Web" })
         .first()
         .click();
       await page.waitForTimeout(1800);
-      await page
-        .locator("tbody tr", { hasText: "shop-frontend@" })
-        .first()
-        .click();
+      // The newest row is a staging RC whose maps were never uploaded; the
+      // latest production release has its artifact bundle.
+      await page.locator("tbody tr", { hasText: "storefront-web@4.18.2" }).first().click();
       await page.waitForTimeout(900);
     },
     height: 620,
   },
-  { name: "uptime", path: "/uptime", wait: "main", height: 620 },
-  {
-    name: "notification-channels",
-    path: "/settings/notification-channels",
-    wait: "main",
-    height: 700,
-  },
+  { name: "uptime-monitor", path: monitor, wait: "text=Incidents", height: 680 },
 ];
 
 /** Let sparklines, waterfall bars and SSE-driven rows settle before capturing. */
@@ -149,17 +166,13 @@ const run = async () => {
   ]);
   console.log("signed in");
 
-  for (const shot of SHOTS) {
+  const only = process.env.SHOTS?.split(",");
+  for (const shot of shots(await resolvePaths(page))) {
+    if (only && !only.includes(shot.name)) continue;
     for (const theme of ["light", "dark"]) {
-      // Per-shot height keeps short tables from sitting in a sea of empty canvas.
       await page.setViewportSize({ width: 1600, height: shot.height ?? 1000 });
-      await page.goto(`${BASE}${shot.path}`, { waitUntil: "domcontentloaded" });
-
-      // No toggle exists in the app - drive the stylesheet's own `dark` hook.
-      await page.evaluate((t) => {
-        document.documentElement.classList.toggle("dark", t === "dark");
-      }, theme);
       await page.emulateMedia({ colorScheme: theme });
+      await page.goto(`${BASE}${shot.path}`, { waitUntil: "domcontentloaded" });
 
       await settle(page, shot.wait);
       if (shot.after) await shot.after(page);
