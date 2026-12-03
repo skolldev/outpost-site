@@ -3,22 +3,22 @@ const limits = [
   {
     title: 'You need high availability.',
     body:
-      'Outpost runs as a single instance, so there is no rolling update - a deploy is ' +
-      'stop-then-start, and telemetry sent during that window is dropped unless the SDK retries.',
+      'Outpost runs as a single instance, so a deploy stops it and starts it again. ' +
+      'Telemetry sent in between is lost unless the SDK retries.',
   },
   {
     title: 'You need horizontal scale.',
-    body: 'There is no distributed coordination - you cannot add replicas.',
+    body: 'You cannot add replicas.',
   },
   {
     title: 'You need guaranteed delivery.',
     body:
-      'Ingestion is best-effort through a bounded queue of references to ephemeral on-disk spools. A full queue backpressures the SDK, and acknowledged-but-unpersisted telemetry can be lost on a crash or when graceful drain exceeds its timeout.',
+      'Outpost accepts telemetry before it is saved. If it crashes, or shutdown takes longer than its timeout, those events can be lost. When it falls behind, SDKs are told to back off.',
   },
   {
     title: 'You need multi-tenant orgs.',
     body:
-      'One installation is one trust boundary - there is no organization or workspace layer. Separate teams run separate installations.',
+      'Everyone on an installation can see all of its projects. Separate teams run separate installations.',
   },
   {
     title: "You need Sentry's breadth.",
@@ -33,8 +33,8 @@ const limits = [
     <div class="max-w-2xl">
       <h2 class="text-3xl font-semibold sm:text-4xl">Not for you if</h2>
       <p class="mt-4 text-muted-foreground">
-        Outpost is built for individuals and small teams. It makes trades that are wrong for
-        some people, on purpose.
+        Outpost is built for individuals and small teams, and gives up some things to stay
+        simple.
       </p>
     </div>
 
@@ -52,7 +52,7 @@ const limits = [
     </ul>
 
     <p class="mt-8 max-w-2xl text-muted-foreground">
-      If none of those are dealbreakers, Outpost gives you the 80% that matters on hardware
+      If none of those rule it out, Outpost covers errors, logs, traces and uptime on hardware
       you control.
     </p>
   </div>

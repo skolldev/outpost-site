@@ -1,9 +1,9 @@
 ---
 const needs = [
-  { name: 'PostgreSQL', detail: 'every event, log record, span and artifact' },
+  { name: 'PostgreSQL', detail: 'every event, log, span and source map' },
   {
     name: 'The Outpost container',
-    detail: 'the UI, the browser API and SDK ingest in one process, on one port',
+    detail: 'the UI and SDK ingest in one process, on one port',
   },
 ];
 
@@ -12,9 +12,9 @@ const avoids = [
   'Redis or Memcached',
   'ClickHouse, Snuba or any column store',
   'Elasticsearch or any search cluster',
-  'S3 or any object store - source maps live in Postgres',
+  'S3 or any object store',
   'Symbolicator, Relay or any sidecar service',
-  'A separate web server for the UI - the app serves its own bundle',
+  'A separate web server for the UI',
 ];
 ---
 

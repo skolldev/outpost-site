@@ -20,27 +20,22 @@ const signals = [
     signal: 'Errors',
     rate: '≥1,600',
     unit: 'events / second',
-    detail:
-      'Grouped and stored.',
   },
   {
     signal: 'Transactions',
     rate: '≥1,600',
     unit: 'transactions / second',
-    detail: 'Five spans each. Kept up at every step of the ladder without queue growth.',
   },
   {
     signal: 'Log records',
     rate: '≥32,000',
     unit: 'records / second',
-    detail:
-      'Batched at 100 records per envelope',
   },
 ];
 
 const conditions = [
   'A 14-core laptop, 2 GB heap, PostgreSQL in a container',
-  'Shipped defaults: two ingest workers, a 50,000-envelope burst buffer, one project',
+  'Default settings, one project',
   'Load generator on the same machine, competing for the same CPUs',
 ];
 ---
@@ -50,11 +45,8 @@ const conditions = [
     <div class="max-w-2xl">
       <h2 class="text-3xl font-semibold sm:text-4xl">Measured ingest rates</h2>
       <p class="mt-4 text-muted-foreground">
-        One process, one database, no broker. In local benchmarks from July and October
-        2026 on a 14-core laptop with a 2 GB heap, Outpost stored the rates below while the load generator
-        shared the same machine. Results are
-        machine-specific; run the benchmark on your hardware for numbers that apply to
-        your installation.
+        Rates Outpost sustained in local benchmarks from July and October 2026. Your hardware
+        will differ; run the benchmark to find out.
       </p>
     </div>
 
@@ -68,7 +60,6 @@ const conditions = [
             <dd class="mt-4">
               <span class="font-mono text-4xl font-semibold text-foreground">{item.rate}</span>
               <span class="mt-1 block text-sm text-muted-foreground">{item.unit}</span>
-              <p class="mt-4 text-sm text-muted-foreground">{item.detail}</p>
             </dd>
           </div>
         ))

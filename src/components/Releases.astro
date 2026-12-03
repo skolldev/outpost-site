@@ -13,11 +13,9 @@ import releasesDark from '../assets/screens/releases-dark.png';
       Minified frames, matched by Debug ID
     </h2>
     <p class="mt-4 text-muted-foreground">
-      Upload an artifact bundle per release with
-      <span class="font-mono text-[13px] text-foreground">sentry-cli</span>, against a scoped
-      API token. Outpost matches an event's minified frames to their originals by Debug ID -
-      the identifier shared by a built file and its source map - so renamed or hashed
-      filenames never break symbolication.
+      Upload source maps per release with
+      <span class="font-mono text-[13px] text-foreground">sentry-cli</span>. Outpost matches
+      them to minified frames by Debug ID, so hashed filenames don't matter.
     </p>
   </div>
 

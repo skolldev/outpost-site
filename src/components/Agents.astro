@@ -11,17 +11,6 @@ const config = `{
   }
 }`;
 
-const tools = [
-  'find_issues',
-  'get_issue_context',
-  'get_event_raw',
-  'search_logs',
-  'get_trace',
-  'find_transactions',
-  'performance_overview',
-  'uptime_status',
-  'list_projects',
-];
 ---
 
 <section id="agents" class="border-y border-border bg-card/50">
@@ -39,15 +28,10 @@ const tools = [
           Agent can't use MCP? The same tools are served over plain HTTP, with a skill that
           teaches the agent to call them.
         </p>
-        <ul class="mt-6 flex flex-wrap gap-2">
-          {
-            tools.map((tool) => (
-              <li class="rounded-md border border-border bg-card px-2 py-1 font-mono text-[12px] text-muted-foreground">
-                {tool}
-              </li>
-            ))
-          }
-        </ul>
+        <p class="mt-4 text-sm text-muted-foreground">
+          It can find issues, search logs, fetch traces, compare transaction performance and
+          check uptime.
+        </p>
       </div>
 
       <CodeBlock code={config} label="MCP client configuration" />
